@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mis gastos</title>
+
+<!-- Para que se vea como app al agregarla a la pantalla de inicio -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gastos">
+<meta name="theme-color" content="#0b0d10">
+
+<style>
+  :root{
+    --fondo:#f6f7f9;
+    --tarjeta:#ffffff;
+    --borde:#e6e8eb;
+    --texto:#1a1d21;
+    --suave:#6b7280;
+    --verde:#2e7d32;
+    --rojo:#c62828;
+    --naranja:#ef6c00;
+    --azul:#1565c0;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --fondo:#0b0d10;
+      --tarjeta:#16191d;
+      --borde:#262b31;
+      --texto:#e9eaec;
+      --suave:#9aa0a6;
+      --verde:#6abf69;
+      --rojo:#ef5350;
+      --naranja:#ffa726;
+      --azul:#64b5f6;
+    }
+  }
+
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--fondo);
+    color:var(--texto);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    padding:env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 32px);
+    max-width:520px;margin:0 auto;
+  }
+
+  header{display:flex;align-items:baseline;justify-content:space-between;padding:24px 0 4px}
+  h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.01em}
+  #mes{color:var(--suave);font-size:13px}
+
+  .principal{
+    background:var(--tarjeta);border:1px solid var(--borde);border-radius:16px;
+    padding:22px 20px;margin-top:16px;
+  }
+  .etiqueta{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--suave)}
+  .grande{font-size:40px;font-weight:700;letter-spacing:-.02em;margin-top:6px;line-height:1.1}
+  .nota{font-size:13px;color:var(--suave);margin-top:8px}
+
+  .grilla{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .tarjeta{
+    background:var(--tarjeta);border:1px solid var(--borde);border-radius:14px;padding:16px;
+  }
+  .tarjeta .valor{font-size:21px;font-weight:700;margin-top:6px;letter-spacing:-.01em}
+  .ancha{grid-column:1 / -1}
+
+  .verde{color:var(--verde)} .rojo{color:var(--rojo)}
+  .naranja{color:var(--naranja)} .azul{color:var(--azul)}
+
+  .pie{display:flex;align-items:center;justify-content:space-between;margin-top:20px}
+  #sello{font-size:12px;color:var(--suave)}
+  button{
+    font:inherit;font-size:14px;font-weight:600;color:var(--texto);
+    background:var(--tarjeta);border:1px solid var(--borde);border-radius:999px;
+    padding:9px 18px;cursor:pointer;
+  }
+  button:active{opacity:.6}
+
+  .cargando{opacity:.45;transition:opacity .2s}
+
+  #error{
+    display:none;margin-top:14px;padding:14px;border-radius:12px;
+    background:var(--tarjeta);border:1px solid var(--rojo);
+    font-size:13px;color:var(--texto);
+  }
+  #error pre{
+    margin:10px 0 0;white-space:pre-wrap;word-break:break-all;
+    font-size:11px;color:var(--suave);max-height:220px;overflow:auto;
+  }
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Mis gastos</h1>
+  <span id="mes"></span>
+</header>
+
+<div class="principal">
+  <div class="etiqueta">Disponible del mes</div>
+  <div class="grande azul" id="disponible">···</div>
+  <div class="nota" id="frase"></div>
+</div>
+
+<div class="grilla">
+  <div class="tarjeta">
+    <div class="etiqueta">Ingresos</div>
+    <div class="valor verde" id="ingresos">···</div>
+  </div>
+  <div class="tarjeta">
+    <div class="etiqueta">Gastos</div>
+    <div class="valor rojo" id="gastos">···</div>
+  </div>
+  <div class="tarjeta ancha">
+    <div class="etiqueta">Deuda en cuotas</div>
+    <div class="valor naranja" id="deuda">···</div>
+  </div>
+</div>
+
+<div class="pie">
+  <span id="sello">Cargando…</span>
+  <button id="refrescar">Actualizar</button>
+</div>
+
+<div id="error">
+  <strong>No pude leer los datos.</strong>
+  <div id="motivo" style="margin-top:6px;color:var(--suave)"></div>
+  <pre id="crudo"></pre>
+</div>
+
+<script>
+// Lo unico que debes revisar: que esta sea la URL de tu /exec.
+const API = 'https://script.google.com/macros/s/AKfycbz2Fhaq9bXTi1rHNb9aNPoU1ZauH0oOccJLmh_agTcPwEn4ubZzq0fqTFALkVnFGayvpg/exec';
+
+const CLAVE_CACHE = 'gastos-ultimo';
+
+const $ = id => document.getElementById(id);
+
+const plata = n =>
+  (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('es-CL');
+
+// La API puede devolver las claves con distintos nombres segun la version.
+// Buscamos por parecido en vez de exigir un nombre exacto.
+function buscar(obj, patron, excluir) {
+  for (const clave of Object.keys(obj)) {
+    const limpia = clave.toLowerCase();
+    if (excluir && excluir.test(limpia)) continue;
+    if (patron.test(limpia) && typeof obj[clave] === 'number') return obj[clave];
+  }
+  return null;
+}
+
+function pintar(d, desdeCache) {
+  const ingresos = buscar(d, /ingreso/) ?? 0;
+  const gastos   = buscar(d, /gasto|egreso/) ?? 0;
+  const deuda    = buscar(d, /deuda|pendiente/) ?? 0;
+  const disponible = ingresos - gastos;
+
+  $('ingresos').textContent = plata(ingresos);
+  $('gastos').textContent   = plata(gastos);
+  $('deuda').textContent    = plata(deuda);
+
+  const disp = $('disponible');
+  disp.textContent = plata(disponible);
+  disp.className = 'grande ' + (disponible >= 0 ? 'azul' : 'rojo');
+
+  $('frase').textContent = disponible >= 0
+    ? 'Vas bien, te queda margen este mes.'
+    : 'Vas gastando mas de lo que entro.';
+
+  const hora = new Date(d._hora || Date.now());
+  $('sello').textContent =
+    (desdeCache ? 'Ultima vez visto ' : 'Actualizado ') +
+    hora.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
+
+  ponerMes();
+}
+
+function ponerMes(){
+  const t = new Date().toLocaleDateString('es-CL', { month:'long', year:'numeric' });
+  $('mes').textContent = t.charAt(0).toUpperCase() + t.slice(1);
+}
+
+function mostrarError(motivo, crudo) {
+  $('motivo').textContent = motivo;
+  $('crudo').textContent = crudo || '';
+  $('error').style.display = 'block';
+}
+
+async function cargar() {
+  document.body.classList.add('cargando');
+  $('error').style.display = 'none';
+
+  try {
+    const r = await fetch(API + '?accion=resumen', { method: 'GET' });
+    const texto = await r.text();
+
+    let d;
+    try { d = JSON.parse(texto); }
+    catch (e) { throw new Error('La respuesta no es JSON: ' + texto.slice(0, 600)); }
+
+    if (d.ok === false) throw new Error(d.error || 'La API devolvio un error');
+
+    d._hora = Date.now();
+    pintar(d, false);
+
+    try { localStorage.setItem(CLAVE_CACHE, JSON.stringify(d)); } catch (e) {}
+
+  } catch (e) {
+    mostrarError(
+      'Revisa que la URL del /exec sea la correcta y que la implementacion ' +
+      'este publicada como "Cualquier usuario".',
+      String(e.message || e)
+    );
+  } finally {
+    document.body.classList.remove('cargando');
+  }
+}
+
+ponerMes();
+
+// Al abrir: primero lo ultimo que vimos, para que no haya pantalla en blanco.
+try {
+  const guardado = localStorage.getItem(CLAVE_CACHE);
+  if (guardado) pintar(JSON.parse(guardado), true);
+} catch (e) {}
+
+cargar();
+
+$('refrescar').addEventListener('click', cargar);
+
+// Vuelve a pedir los datos al traer la app del fondo al frente.
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) cargar();
+});
+</script>
+
+</body>
+</html>
