@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mis gastos</title>
 
-<!-- Para que se vea como app al agregarla a la pantalla de inicio -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Gastos">
@@ -132,8 +131,9 @@
 </div>
 
 <script>
-// Lo unico que debes revisar: que esta sea la URL de tu /exec.
-const API = 'https://script.google.com/macros/s/AKfycbz2Fhaq9bXTi1rHNb9aNPoU1ZauH0oOccJLmh_agTcPwEn4ubZzq0fqTFALkVnFGayvpg/exec';
+// Pasa por el Worker de Cloudflare, que guarda la respuesta unos minutos.
+// Para volver a Google directo, pon aqui la URL del /exec.
+const API = 'https://gastos-api.crvenegas00.workers.dev/';
 
 const CLAVE_CACHE = 'gastos-ultimo';
 
@@ -142,13 +142,9 @@ const $ = id => document.getElementById(id);
 const plata = n =>
   (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('es-CL');
 
-// La API puede devolver las claves con distintos nombres segun la version.
-// Buscamos por parecido en vez de exigir un nombre exacto.
-function buscar(obj, patron, excluir) {
+function buscar(obj, patron) {
   for (const clave of Object.keys(obj)) {
-    const limpia = clave.toLowerCase();
-    if (excluir && excluir.test(limpia)) continue;
-    if (patron.test(limpia) && typeof obj[clave] === 'number') return obj[clave];
+    if (patron.test(clave.toLowerCase()) && typeof obj[clave] === 'number') return obj[clave];
   }
   return null;
 }
@@ -195,7 +191,7 @@ async function cargar() {
   $('error').style.display = 'none';
 
   try {
-    const r = await fetch(API + '?accion=resumen', { method: 'GET' });
+    const r = await fetch(API + '?accion=resumen');
     const texto = await r.text();
 
     let d;
@@ -211,8 +207,7 @@ async function cargar() {
 
   } catch (e) {
     mostrarError(
-      'Revisa que la URL del /exec sea la correcta y que la implementacion ' +
-      'este publicada como "Cualquier usuario".',
+      'Revisa que el Worker este publicado y que la URL de arriba sea la correcta.',
       String(e.message || e)
     );
   } finally {
@@ -222,7 +217,6 @@ async function cargar() {
 
 ponerMes();
 
-// Al abrir: primero lo ultimo que vimos, para que no haya pantalla en blanco.
 try {
   const guardado = localStorage.getItem(CLAVE_CACHE);
   if (guardado) pintar(JSON.parse(guardado), true);
@@ -232,7 +226,6 @@ cargar();
 
 $('refrescar').addEventListener('click', cargar);
 
-// Vuelve a pedir los datos al traer la app del fondo al frente.
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) cargar();
 });
