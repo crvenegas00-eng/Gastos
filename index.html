@@ -12,63 +12,69 @@
 
 <style>
   :root{
-    --fondo:#f6f7f9;
-    --tarjeta:#ffffff;
-    --borde:#e6e8eb;
-    --texto:#1a1d21;
-    --suave:#6b7280;
-    --verde:#2e7d32;
-    --rojo:#c62828;
-    --naranja:#ef6c00;
-    --azul:#1565c0;
+    --fondo:#f4f5f7; --tarjeta:#ffffff; --borde:#e6e8eb;
+    --texto:#14171a; --suave:#6b7280; --tenue:#eceef1;
+    --verde:#2e7d32; --rojo:#c62828; --naranja:#ef6c00; --azul:#1565c0;
   }
   @media (prefers-color-scheme: dark){
     :root{
-      --fondo:#0b0d10;
-      --tarjeta:#16191d;
-      --borde:#262b31;
-      --texto:#e9eaec;
-      --suave:#9aa0a6;
-      --verde:#6abf69;
-      --rojo:#ef5350;
-      --naranja:#ffa726;
-      --azul:#64b5f6;
+      --fondo:#0b0d10; --tarjeta:#16191d; --borde:#262b31;
+      --texto:#e9eaec; --suave:#9aa0a6; --tenue:#23272c;
+      --verde:#6abf69; --rojo:#ef5350; --naranja:#ffa726; --azul:#64b5f6;
     }
   }
 
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
   body{
-    background:var(--fondo);
-    color:var(--texto);
+    background:var(--fondo); color:var(--texto);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-    padding:env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 32px);
-    max-width:520px;margin:0 auto;
+    padding:env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 40px);
+    max-width:520px; margin:0 auto;
   }
 
-  header{display:flex;align-items:baseline;justify-content:space-between;padding:24px 0 4px}
-  h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.01em}
+  header{display:flex;align-items:baseline;justify-content:space-between;padding:26px 2px 2px}
+  h1{font-size:23px;font-weight:700;margin:0;letter-spacing:-.02em}
   #mes{color:var(--suave);font-size:13px}
 
-  .principal{
-    background:var(--tarjeta);border:1px solid var(--borde);border-radius:16px;
-    padding:22px 20px;margin-top:16px;
+  h2{
+    font-size:11px;letter-spacing:.09em;text-transform:uppercase;
+    color:var(--suave);margin:26px 2px 10px;font-weight:600;
   }
-  .etiqueta{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--suave)}
-  .grande{font-size:40px;font-weight:700;letter-spacing:-.02em;margin-top:6px;line-height:1.1}
-  .nota{font-size:13px;color:var(--suave);margin-top:8px}
 
-  .grilla{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
-  .tarjeta{
-    background:var(--tarjeta);border:1px solid var(--borde);border-radius:14px;padding:16px;
-  }
-  .tarjeta .valor{font-size:21px;font-weight:700;margin-top:6px;letter-spacing:-.01em}
-  .ancha{grid-column:1 / -1}
+  .caja{background:var(--tarjeta);border:1px solid var(--borde);border-radius:16px}
 
-  .verde{color:var(--verde)} .rojo{color:var(--rojo)}
-  .naranja{color:var(--naranja)} .azul{color:var(--azul)}
+  .hero{padding:20px;margin-top:16px}
+  .et{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--suave)}
+  .grande{font-size:38px;font-weight:700;letter-spacing:-.03em;margin-top:4px;line-height:1.1}
+  .linea{display:flex;gap:18px;margin-top:14px;font-size:13px;color:var(--suave)}
+  .linea b{color:var(--texto);font-weight:600}
 
-  .pie{display:flex;align-items:center;justify-content:space-between;margin-top:20px}
+  .sobre{padding:14px 16px;margin-bottom:10px}
+  .sobre .fila{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .sobre .nom{font-size:15px;font-weight:600}
+  .sobre .queda{font-size:14px;font-weight:700;white-space:nowrap}
+  .barra{height:7px;border-radius:99px;background:var(--tenue);margin-top:10px;overflow:hidden}
+  .barra i{display:block;height:100%;border-radius:99px}
+  .sobre .pie2{display:flex;justify-content:space-between;margin-top:7px;font-size:11.5px;color:var(--suave)}
+
+  .dato{padding:16px;display:flex;align-items:center;gap:14px}
+  .dato .n{font-size:26px;font-weight:700;line-height:1}
+  .dato .t{font-size:13px;color:var(--suave);line-height:1.35}
+
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .duo .caja{padding:14px 16px}
+  .duo .v{font-size:19px;font-weight:700;margin-top:5px}
+
+  .mov{padding:12px 16px;display:flex;justify-content:space-between;gap:12px;
+       border-bottom:1px solid var(--borde)}
+  .mov:last-child{border-bottom:0}
+  .mov .d{font-size:14px}
+  .mov .s{font-size:11.5px;color:var(--suave);margin-top:2px}
+  .mov .m{font-size:14px;font-weight:600;white-space:nowrap}
+  .lista{padding:0;overflow:hidden}
+
+  .pie{display:flex;align-items:center;justify-content:space-between;margin-top:22px}
   #sello{font-size:12px;color:var(--suave)}
   button{
     font:inherit;font-size:14px;font-weight:600;color:var(--texto);
@@ -76,18 +82,13 @@
     padding:9px 18px;cursor:pointer;
   }
   button:active{opacity:.6}
+  .cargando{opacity:.5;transition:opacity .2s}
+  .vacio{padding:18px 16px;font-size:13.5px;color:var(--suave)}
 
-  .cargando{opacity:.45;transition:opacity .2s}
-
-  #error{
-    display:none;margin-top:14px;padding:14px;border-radius:12px;
-    background:var(--tarjeta);border:1px solid var(--rojo);
-    font-size:13px;color:var(--texto);
-  }
-  #error pre{
-    margin:10px 0 0;white-space:pre-wrap;word-break:break-all;
-    font-size:11px;color:var(--suave);max-height:220px;overflow:auto;
-  }
+  #error{display:none;margin-top:14px;padding:14px;border-radius:12px;
+         background:var(--tarjeta);border:1px solid var(--rojo);font-size:13px}
+  #error pre{margin:10px 0 0;white-space:pre-wrap;word-break:break-all;
+             font-size:11px;color:var(--suave);max-height:200px;overflow:auto}
 </style>
 </head>
 
@@ -98,26 +99,47 @@
   <span id="mes"></span>
 </header>
 
-<div class="principal">
-  <div class="etiqueta">Disponible del mes</div>
-  <div class="grande azul" id="disponible">···</div>
-  <div class="nota" id="frase"></div>
+<div class="caja hero">
+  <div class="et">Disponible del mes</div>
+  <div class="grande" id="disponible">···</div>
+  <div class="linea">
+    <span>Entró <b id="ingresos">···</b></span>
+    <span>Salió <b id="gastos">···</b></span>
+  </div>
 </div>
 
-<div class="grilla">
-  <div class="tarjeta">
-    <div class="etiqueta">Ingresos</div>
-    <div class="valor verde" id="ingresos">···</div>
+<div id="zonaFrecuente"></div>
+
+<h2>Sobres</h2>
+<div id="sobres"></div>
+
+<h2>Cómo pagaste</h2>
+<div class="duo">
+  <div class="caja">
+    <div class="et">Débito</div>
+    <div class="v" id="debito">···</div>
   </div>
-  <div class="tarjeta">
-    <div class="etiqueta">Gastos</div>
-    <div class="valor rojo" id="gastos">···</div>
-  </div>
-  <div class="tarjeta ancha">
-    <div class="etiqueta">Deuda en cuotas</div>
-    <div class="valor naranja" id="deuda">···</div>
+  <div class="caja">
+    <div class="et">Tarjeta</div>
+    <div class="v" id="credito">···</div>
   </div>
 </div>
+
+<h2>Tarjeta de crédito</h2>
+<div class="duo">
+  <div class="caja">
+    <div class="et">Te facturan</div>
+    <div class="v" id="factura">···</div>
+  </div>
+  <div class="caja">
+    <div class="et">Deuda total</div>
+    <div class="v" id="deuda">···</div>
+  </div>
+</div>
+<div id="zonaCalendario"></div>
+
+<h2>Últimos movimientos</h2>
+<div class="caja lista" id="movs"></div>
 
 <div class="pie">
   <span id="sello">Cargando…</span>
@@ -131,102 +153,158 @@
 </div>
 
 <script>
-// Pasa por el Worker de Cloudflare, que guarda la respuesta unos minutos.
-// Para volver a Google directo, pon aqui la URL del /exec.
-const API = 'https://gastos-api.crvenegas00.workers.dev/';
+var API = 'https://gastos-api.crvenegas00.workers.dev/';
+var CLAVE = 'gastos-panel';
 
-const CLAVE_CACHE = 'gastos-ultimo';
+var MESES = ['enero','febrero','marzo','abril','mayo','junio',
+             'julio','agosto','septiembre','octubre','noviembre','diciembre'];
 
-const $ = id => document.getElementById(id);
+function $(id){ return document.getElementById(id); }
 
-const plata = n =>
-  (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('es-CL');
-
-function buscar(obj, patron) {
-  for (const clave of Object.keys(obj)) {
-    if (patron.test(clave.toLowerCase()) && typeof obj[clave] === 'number') return obj[clave];
-  }
-  return null;
+function plata(n){
+  n = Number(n) || 0;
+  return (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('es-CL');
 }
 
-function pintar(d, desdeCache) {
-  const ingresos = buscar(d, /ingreso/) ?? 0;
-  const gastos   = buscar(d, /gasto|egreso/) ?? 0;
-  const deuda    = buscar(d, /deuda|pendiente/) ?? 0;
-  const disponible = ingresos - gastos;
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
 
-  $('ingresos').textContent = plata(ingresos);
-  $('gastos').textContent   = plata(gastos);
-  $('deuda').textContent    = plata(deuda);
+function nombreMesCorto(clave){
+  var p = String(clave).split('-');
+  if (p.length < 2) return clave;
+  return MESES[Number(p[1]) - 1].slice(0,3) + ' ' + p[0].slice(2);
+}
 
-  const disp = $('disponible');
-  disp.textContent = plata(disponible);
-  disp.className = 'grande ' + (disponible >= 0 ? 'azul' : 'rojo');
+function colorSobre(pct, tiene){
+  if (!tiene) return 'var(--azul)';
+  if (pct >= 100) return 'var(--rojo)';
+  if (pct >= 80)  return 'var(--naranja)';
+  return 'var(--verde)';
+}
 
-  $('frase').textContent = disponible >= 0
-    ? 'Vas bien, te queda margen este mes.'
-    : 'Vas gastando mas de lo que entro.';
+function pintar(d, viejo){
+  var disp = Number(d.disponible) || 0;
+  $('disponible').textContent = plata(disp);
+  $('disponible').style.color = disp >= 0 ? 'var(--azul)' : 'var(--rojo)';
 
-  const hora = new Date(d._hora || Date.now());
-  $('sello').textContent =
-    (desdeCache ? 'Ultima vez visto ' : 'Actualizado ') +
-    hora.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
+  $('ingresos').textContent = plata(d.ingresos);
+  $('gastos').textContent   = plata(d.gastos);
+  $('debito').textContent   = plata(d.debito);
+  $('credito').textContent  = plata(d.credito);
+  $('factura').textContent  = plata(d.factura_mes);
+  $('deuda').textContent    = plata(d.deuda);
+  $('credito').style.color  = 'var(--naranja)';
+  $('debito').style.color   = 'var(--azul)';
+  $('factura').style.color  = 'var(--naranja)';
+  $('deuda').style.color    = Number(d.deuda) > 0 ? 'var(--naranja)' : 'var(--verde)';
+
+  var f = d.mas_frecuente;
+  $('zonaFrecuente').innerHTML = !f ? '' :
+    '<div class="caja dato" style="margin-top:12px">' +
+      '<div class="n" style="color:var(--naranja)">' + f.veces + '</div>' +
+      '<div class="t">veces compraste en <b>' + esc(f.categoria) + '</b> este mes,' +
+      ' por ' + plata(f.gastado) + ' en total</div>' +
+    '</div>';
+
+  var s = d.sobres || [];
+  if (!s.length){
+    $('sobres').innerHTML = '<div class="caja vacio">Todavía no hay gastos este mes.</div>';
+  } else {
+    $('sobres').innerHTML = s.map(function(x){
+      var tope = Number(x.tope) || 0;
+      var gast = Number(x.gastado) || 0;
+      var tiene = tope > 0;
+      var pct = tiene ? Math.round(gast / tope * 100) : 100;
+      var ancho = Math.min(100, pct);
+      var queda = tope - gast;
+
+      return '<div class="caja sobre">' +
+        '<div class="fila">' +
+          '<span class="nom">' + esc(x.categoria) + '</span>' +
+          '<span class="queda" style="color:' + colorSobre(pct, tiene) + '">' +
+            (tiene ? plata(queda) : plata(gast)) +
+          '</span>' +
+        '</div>' +
+        '<div class="barra"><i style="width:' + ancho + '%;background:' +
+          colorSobre(pct, tiene) + '"></i></div>' +
+        '<div class="pie2">' +
+          '<span>' + (tiene
+              ? plata(gast) + ' de ' + plata(tope)
+              : 'sin presupuesto') + '</span>' +
+          '<span>' + x.veces + (x.veces === 1 ? ' vez' : ' veces') + '</span>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  var cal = (d.calendario || []).slice(0, 6);
+  $('zonaCalendario').innerHTML = !cal.length ? '' :
+    '<div class="caja lista" style="margin-top:10px">' +
+      cal.map(function(c){
+        return '<div class="mov"><div class="d">' + nombreMesCorto(c.mes) + '</div>' +
+               '<div class="m">' + plata(c.monto) + '</div></div>';
+      }).join('') +
+    '</div>';
+
+  var m = d.movimientos || [];
+  $('movs').innerHTML = !m.length
+    ? '<div class="vacio">Nada registrado este mes.</div>'
+    : m.map(function(x){
+        var sub = esc(x.categoria) + ' · ' + (x.medio || '').toLowerCase();
+        if (x.cuota) sub += ' · cuota ' + esc(x.cuota);
+        return '<div class="mov">' +
+          '<div><div class="d">' + esc(x.desc || 'Sin descripción') + '</div>' +
+          '<div class="s">' + sub + '</div></div>' +
+          '<div class="m">' + plata(x.monto) + '</div></div>';
+      }).join('');
+
+  var hora = new Date(d._hora || Date.now());
+  $('sello').textContent = (viejo ? 'Visto ' : 'Actualizado ') +
+    hora.toLocaleTimeString('es-CL', { hour:'2-digit', minute:'2-digit' });
 
   ponerMes();
 }
 
 function ponerMes(){
-  const t = new Date().toLocaleDateString('es-CL', { month:'long', year:'numeric' });
+  var t = new Date().toLocaleDateString('es-CL', { month:'long', year:'numeric' });
   $('mes').textContent = t.charAt(0).toUpperCase() + t.slice(1);
 }
 
-function mostrarError(motivo, crudo) {
-  $('motivo').textContent = motivo;
-  $('crudo').textContent = crudo || '';
-  $('error').style.display = 'block';
-}
-
-async function cargar() {
+function cargar(){
   document.body.classList.add('cargando');
   $('error').style.display = 'none';
 
-  try {
-    const r = await fetch(API + '?accion=resumen');
-    const texto = await r.text();
-
-    let d;
-    try { d = JSON.parse(texto); }
-    catch (e) { throw new Error('La respuesta no es JSON: ' + texto.slice(0, 600)); }
-
-    if (d.ok === false) throw new Error(d.error || 'La API devolvio un error');
-
-    d._hora = Date.now();
-    pintar(d, false);
-
-    try { localStorage.setItem(CLAVE_CACHE, JSON.stringify(d)); } catch (e) {}
-
-  } catch (e) {
-    mostrarError(
-      'Revisa que el Worker este publicado y que la URL de arriba sea la correcta.',
-      String(e.message || e)
-    );
-  } finally {
-    document.body.classList.remove('cargando');
-  }
+  fetch(API + '?accion=panel')
+    .then(function(r){ return r.text(); })
+    .then(function(texto){
+      var d = JSON.parse(texto);
+      if (d.ok === false) throw new Error(d.error || 'La API devolvió un error');
+      d._hora = Date.now();
+      pintar(d, false);
+      try { localStorage.setItem(CLAVE, JSON.stringify(d)); } catch(e){}
+    })
+    .catch(function(e){
+      $('motivo').textContent = 'Revisa que el Worker esté publicado y que la API tenga la acción panel.';
+      $('crudo').textContent = String(e && e.message ? e.message : e);
+      $('error').style.display = 'block';
+    })
+    .then(function(){ document.body.classList.remove('cargando'); });
 }
 
 ponerMes();
 
 try {
-  const guardado = localStorage.getItem(CLAVE_CACHE);
-  if (guardado) pintar(JSON.parse(guardado), true);
-} catch (e) {}
+  var g = localStorage.getItem(CLAVE);
+  if (g) pintar(JSON.parse(g), true);
+} catch(e){}
 
 cargar();
 
 $('refrescar').addEventListener('click', cargar);
 
-document.addEventListener('visibilitychange', () => {
+document.addEventListener('visibilitychange', function(){
   if (!document.hidden) cargar();
 });
 </script>
