@@ -113,6 +113,9 @@
 <h2>Sobres</h2>
 <div id="sobres"></div>
 
+<h2>Metas de ahorro</h2>
+<div id="metas"></div>
+
 <h2>Cómo pagaste</h2>
 <div class="duo">
   <div class="caja">
@@ -234,6 +237,37 @@ function pintar(d, viejo){
               ? plata(gast) + ' de ' + plata(tope)
               : 'sin presupuesto') + '</span>' +
           '<span>' + x.veces + (x.veces === 1 ? ' vez' : ' veces') + '</span>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  var mt = d.metas || [];
+  if (!mt.length){
+    $('metas').innerHTML = '<div class="caja vacio">Escribe tus metas en la hoja ' +
+      '<b>Metas</b> de la planilla: una fila con el nombre y el monto que quieres juntar.</div>';
+  } else {
+    $('metas').innerHTML = mt.map(function(x){
+      var obj = Number(x.objetivo) || 0;
+      var lle = Number(x.llevas) || 0;
+      var tiene = obj > 0;
+      var pct = tiene ? Math.min(100, Math.round(lle / obj * 100)) : 0;
+      var color = pct >= 100 ? 'var(--verde)' : 'var(--azul)';
+
+      return '<div class="caja sobre">' +
+        '<div class="fila">' +
+          '<span class="nom">' + esc(x.meta) + '</span>' +
+          '<span class="queda" style="color:' + color + '">' +
+            (tiene ? pct + '%' : plata(lle)) +
+          '</span>' +
+        '</div>' +
+        '<div class="barra"><i style="width:' + (tiene ? pct : 100) + '%;background:' +
+          color + '"></i></div>' +
+        '<div class="pie2">' +
+          '<span>' + plata(lle) + (tiene ? ' de ' + plata(obj) : ' juntados') + '</span>' +
+          '<span>' + (tiene
+              ? (x.falta > 0 ? 'faltan ' + plata(x.falta) : 'meta cumplida')
+              : 'sin objetivo') + '</span>' +
         '</div>' +
       '</div>';
     }).join('');
