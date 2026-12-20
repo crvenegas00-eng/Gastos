@@ -75,7 +75,13 @@
   .lista{padding:0;overflow:hidden}
 
   .pie{display:flex;align-items:center;justify-content:space-between;margin-top:22px}
-  #sello{font-size:12px;color:var(--suave)}
+  #sello{font-size:12px;color:var(--suave);display:flex;align-items:center;gap:7px}
+  .giro{
+    width:11px;height:11px;border-radius:50%;flex:0 0 auto;
+    border:2px solid var(--borde);border-top-color:var(--suave);
+    animation:gira .7s linear infinite;
+  }
+  @keyframes gira{to{transform:rotate(360deg)}}
   button{
     font:inherit;font-size:14px;font-weight:600;color:var(--texto);
     background:var(--tarjeta);border:1px solid var(--borde);border-radius:999px;
@@ -158,6 +164,7 @@
 <script>
 var API = 'https://gastos-api.crvenegas00.workers.dev/';
 var CLAVE = 'gastos-panel';
+var LIMITE = 30000;
 
 var MESES = ['enero','febrero','marzo','abril','mayo','junio',
              'julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -172,6 +179,10 @@ function plata(n){
 function esc(s){
   return String(s == null ? '' : s)
     .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function sello(txt, girando){
+  $('sello').innerHTML = (girando ? '<span class="giro"></span>' : '') + esc(txt);
 }
 
 function nombreMesCorto(clave){
@@ -295,8 +306,8 @@ function pintar(d, viejo){
       }).join('');
 
   var hora = new Date(d._hora || Date.now());
-  $('sello').textContent = (viejo ? 'Visto ' : 'Actualizado ') +
-    hora.toLocaleTimeString('es-CL', { hour:'2-digit', minute:'2-digit' });
+  sello((viejo ? 'Visto ' : 'Actualizado ') +
+    hora.toLocaleTimeString('es-CL', { hour:'2-digit', minute:'2-digit' }), false);
 
   ponerMes();
 }
@@ -306,11 +317,21 @@ function ponerMes(){
   $('mes').textContent = t.charAt(0).toUpperCase() + t.slice(1);
 }
 
+var pidiendo = false;
+
 function cargar(){
+  if (pidiendo) return;
+  pidiendo = true;
+
   document.body.classList.add('cargando');
   $('error').style.display = 'none';
+  sello('Actualizando…', true);
 
-  fetch(API + '?accion=panel')
+  var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  var vencido = false;
+  var reloj = setTimeout(function(){ vencido = true; if (ctl) ctl.abort(); }, LIMITE);
+
+  fetch(API + '?accion=panel', ctl ? { signal: ctl.signal } : {})
     .then(function(r){ return r.text(); })
     .then(function(texto){
       var d = JSON.parse(texto);
@@ -320,11 +341,18 @@ function cargar(){
       try { localStorage.setItem(CLAVE, JSON.stringify(d)); } catch(e){}
     })
     .catch(function(e){
-      $('motivo').textContent = 'Revisa que el Worker esté publicado y que la API tenga la acción panel.';
-      $('crudo').textContent = String(e && e.message ? e.message : e);
+      $('motivo').textContent = vencido
+        ? 'Google tardó más de 30 segundos en responder. Toca Actualizar para reintentar.'
+        : 'Revisa que el Worker esté publicado y que la API tenga la acción panel.';
+      $('crudo').textContent = vencido ? '' : String(e && e.message ? e.message : e);
       $('error').style.display = 'block';
+      sello('No se pudo actualizar', false);
     })
-    .then(function(){ document.body.classList.remove('cargando'); });
+    .then(function(){
+      clearTimeout(reloj);
+      pidiendo = false;
+      document.body.classList.remove('cargando');
+    });
 }
 
 ponerMes();
